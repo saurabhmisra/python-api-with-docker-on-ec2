@@ -1,0 +1,18 @@
+services:
+  api:
+    build: .
+    image: fastapi-ec2:latest
+    container_name: fastapi-ec2
+    restart: unless-stopped
+    # Map host port 80 -> container port 8000 so the API is reachable
+    # on http://<EC2-public-ip>/ once the security group allows port 80.
+    ports:
+      - "80:8000"
+    environment:
+      - PYTHONUNBUFFERED=1
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
